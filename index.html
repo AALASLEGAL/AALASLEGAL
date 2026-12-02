@@ -73,13 +73,13 @@
             }
             #printArea::before {
                 content: "";
-                position: fixed; /* Cambiado a fixed para que se repita en cada página impresa */
+                position: fixed;
                 top: 10%; left: 5%; right: 5%; bottom: 10%;
                 background-image: url("https://lh3.googleusercontent.com/d/1fNVeeqkqTjZ6pNHz0xuDvfWcIFyORAMu");
                 background-size: contain;
                 background-position: center;
                 background-repeat: no-repeat;
-                opacity: 0.10; /* Efecto de Marca de Agua */
+                opacity: 0.10;
                 z-index: 0;
                 pointer-events: none;
             }
@@ -91,9 +91,9 @@
                 page-break-before: always;
                 break-before: page;
             }
-            /* Evitar que cualquier rubro se corte a la mitad entre dos páginas */
             .desglose-item, 
             #rowVentajas, 
+            #rowSalariosPendientes,
             #rowHorasExtra, 
             #rowDanos,
             #rowReajuste,
@@ -113,7 +113,7 @@
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-gold selection:text-navy-900">
 
-    <!-- Notificación Flotante / Toast (Sustituto de alert) -->
+    <!-- Notificación Flotante / Toast -->
     <div id="toastNotification" class="fixed bottom-6 right-6 z-50 transform translate-y-32 opacity-0 transition-all duration-300 pointer-events-none max-w-md w-full p-4 rounded-xl shadow-2xl bg-navy-900 text-white border-l-4 border-gold flex items-start space-x-3">
         <svg class="w-6 h-6 text-gold shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -335,6 +335,101 @@
                                     <p class="text-[11px] text-slate-500 mt-1">Ingrese únicamente la cantidad exacta de días de vacaciones que la empresa le debe.</p>
                                 </div>
 
+                                <!-- Prestaciones Laborales Devengadas No Pagadas (Criterio Unificado) -->
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                                    <div class="flex items-start space-x-2.5">
+                                        <input type="checkbox" id="checkPrestacionesDevengadas" onchange="togglePrestacionesDevengadas()" class="mt-1 h-4 w-4 rounded text-gold focus:ring-gold border-slate-300">
+                                        <label for="checkPrestacionesDevengadas" class="text-xs text-slate-700 leading-snug cursor-pointer">
+                                            <strong class="text-navy-900 block font-semibold">Prestaciones Laborales Devengadas No Pagadas</strong>
+                                            Marque esta casilla si tiene días laborados pendientes de cobro, o si aún no le han pagado total o parcialmente el Aguinaldo o Bono 14 del período recién concluido.
+                                        </label>
+                                    </div>
+
+                                    <div id="containerPrestacionesDevengadas" class="hidden pl-3 border-l-2 border-gold space-y-4 pt-2 border-t border-slate-200">
+                                        
+                                        <!-- 1.1. Salarios Pendientes -->
+                                        <div class="space-y-1.5">
+                                            <label for="diasSalariosPendientes" class="block text-xs font-bold text-navy-900">
+                                                1.1. Salarios Pendientes (Días laborados no pagados):
+                                            </label>
+                                            <div class="flex items-center space-x-3">
+                                                <input type="number" id="diasSalariosPendientes" min="0" max="60" value="0" step="0.5" oninput="calculateBenefits()"
+                                                    class="w-24 px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-navy-900 text-center focus:ring-2 focus:ring-gold outline-none bg-white">
+                                                <span class="text-xs text-slate-600 font-medium">días laborales no pagados</span>
+                                            </div>
+                                        </div>
+
+                                        <!-- 1.2. Aguinaldo -->
+                                        <div class="pt-2.5 border-t border-slate-200 space-y-2">
+                                            <label for="estadoAguinaldo" class="block text-xs font-bold text-navy-900">
+                                                1.2. Aguinaldo (Período 1 dic – 30 nov):
+                                            </label>
+                                            <select id="estadoAguinaldo" onchange="toggleAguinaldoDetalle()"
+                                                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-slate-800 text-xs font-medium focus:ring-2 focus:ring-gold outline-none bg-white">
+                                                <option value="pagado" selected>Ya fue pagado en su totalidad (calcular solo proporcional en curso)</option>
+                                                <option value="pendiente">Pendiente de pago total o parcial</option>
+                                            </select>
+
+                                            <div id="containerAguinaldoDetalle" class="hidden pl-3 border-l border-slate-300 space-y-2.5 pt-1">
+                                                <div>
+                                                    <label for="modalidadAguinaldo" class="block text-[11px] font-bold text-navy-800 mb-1">
+                                                        Forma de pago en la empresa:
+                                                    </label>
+                                                    <select id="modalidadAguinaldo" onchange="calculateBenefits()"
+                                                        class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs text-slate-800 focus:ring-2 focus:ring-gold outline-none bg-white">
+                                                        <option value="una_parte">En una sola parte (100% en diciembre)</option>
+                                                        <option value="dos_partes">En dos partes (50% diciembre y 50% enero)</option>
+                                                    </select>
+                                                </div>
+
+                                                <div>
+                                                    <label for="aguinaldoPagoEmitido" class="block text-[11px] font-bold text-navy-800 mb-1">
+                                                        ¿Ya se emitió un pago o abono?
+                                                    </label>
+                                                    <select id="aguinaldoPagoEmitido" onchange="toggleAguinaldoMontoPagado()"
+                                                        class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs text-slate-800 focus:ring-2 focus:ring-gold outline-none bg-white">
+                                                        <option value="no" selected>No, aún no se ha emitido ningún pago</option>
+                                                        <option value="si">Sí, ya se emitió un pago parcial / primera mitad</option>
+                                                    </select>
+                                                </div>
+
+                                                <div id="containerMontoAguinaldoPagado" class="hidden">
+                                                    <label for="montoAguinaldoPagado" class="block text-[11px] font-bold text-navy-800 mb-1">
+                                                        Cantidad ya pagada (Q):
+                                                    </label>
+                                                    <input type="number" step="0.01" min="0" id="montoAguinaldoPagado" value="0" oninput="calculateBenefits()"
+                                                        placeholder="Ej. 3250.00"
+                                                        class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-navy-900 focus:ring-2 focus:ring-gold outline-none bg-white">
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- 1.3. Bono Catorce -->
+                                        <div class="pt-2.5 border-t border-slate-200 space-y-2">
+                                            <label for="estadoBono14" class="block text-xs font-bold text-navy-900">
+                                                1.3. Bono Catorce (Período 1 jul – 30 jun):
+                                            </label>
+                                            <select id="estadoBono14" onchange="toggleBono14Detalle()"
+                                                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-slate-800 text-xs font-medium focus:ring-2 focus:ring-gold outline-none bg-white">
+                                                <option value="pagado" selected>Sí, ya fue pagado (calcular solo proporcional en curso)</option>
+                                                <option value="no_pagado">No se pagó el período anterior</option>
+                                            </select>
+
+                                            <div id="containerBono14Detalle" class="hidden pl-3 border-l border-slate-300 space-y-1.5 pt-1">
+                                                <label for="fechaUltimoPagoBono14" class="block text-[11px] font-bold text-navy-800">
+                                                    Última fecha de pago del Bono Catorce:
+                                                </label>
+                                                <input type="date" id="fechaUltimoPagoBono14" onchange="calculateBenefits()"
+                                                    class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs text-slate-800 focus:ring-2 focus:ring-gold outline-none bg-white">
+                                                <p class="text-[11px] text-slate-500 leading-tight">
+                                                    Si nunca ha recibido Bono 14 por ser de reciente ingreso, deje esta fecha en blanco.
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+
                                 <!-- Horas Extraordinarias Pendientes -->
                                 <div class="pt-2 border-t border-slate-100">
                                     <label for="horasExtraPendientes" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
@@ -433,26 +528,26 @@
                         <!-- Columna Derecha: Tarjeta de Desglose e Impresión -->
                         <div id="printArea" class="lg:col-span-7 space-y-6">
                             
-                            <!-- Membrete Exclusivo de Impresión (Se muestra únicamente en papel / PDF) -->
-                        <div class="print-only-header border-b-2 border-navy-900 pb-3 mb-4 text-center">
-                            <div class="w-48 h-48 mx-auto mb-2 rounded-full bg-white border-2 border-gold flex items-center justify-center p-1.5 overflow-hidden shadow-sm">
-                                <img src="https://lh3.googleusercontent.com/d/1fNVeeqkqTjZ6pNHz0xuDvfWcIFyORAMu" 
-                                     alt="Logo Abogados Alarcón & Asociados" 
-                                     class="w-full h-full object-contain rounded-full"
-                                     onerror="this.src='https://drive.google.com/uc?export=view&id=1fNVeeqkqTjZ6pNHz0xuDvfWcIFyORAMu'">
+                            <!-- Membrete Exclusivo de Impresión -->
+                            <div class="print-only-header border-b-2 border-navy-900 pb-3 mb-4 text-center">
+                                <div class="w-48 h-48 mx-auto mb-2 rounded-full bg-white border-2 border-gold flex items-center justify-center p-1.5 overflow-hidden shadow-sm">
+                                    <img src="https://lh3.googleusercontent.com/d/1fNVeeqkqTjZ6pNHz0xuDvfWcIFyORAMu" 
+                                         alt="Logo Abogados Alarcón & Asociados" 
+                                         class="w-full h-full object-contain rounded-full"
+                                         onerror="this.src='https://drive.google.com/uc?export=view&id=1fNVeeqkqTjZ6pNHz0xuDvfWcIFyORAMu'">
+                                </div>
+                                <h1 class="text-xl font-serif font-bold text-navy-900 uppercase tracking-wider">
+                                    Abogados Alarcón & Asociados, S.A.
+                                </h1>
+                                <p class="text-xs text-slate-600 mt-1">
+                                    Edificio Recinos Oficina 406 8va Calle 11-13, Zona 1, Ciudad de Guatemala | Tel / WhatsApp: +502 50918850 | Correo: contacto@abogadosalarcongt.com
+                                </p>
+                                <div class="mt-2 py-1 bg-slate-100 rounded text-xs font-bold uppercase text-navy-900 tracking-wider">
+                                    Dictamen Técnico y Estimación de Prestaciones Laborales
+                                </div>
                             </div>
-                            <h1 class="text-xl font-serif font-bold text-navy-900 uppercase tracking-wider">
-                                Abogados Alarcón & Asociados, S.A.
-                            </h1>
-                            <p class="text-xs text-slate-600 mt-1">
-                                Edificio Recinos Oficina 406 8va Calle 11-13, Zona 1, Ciudad de Guatemala | Tel / WhatsApp: +502 50918850 | Correo: contacto@abogadosalarcongt.com
-                            </p>
-                            <div class="mt-2 py-1 bg-slate-100 rounded text-xs font-bold uppercase text-navy-900 tracking-wider">
-                                Dictamen Técnico y Estimación de Prestaciones Laborales
-                            </div>
-                        </div>
 
-                        <!-- Tarjeta de Resumen General -->
+                            <!-- Tarjeta de Resumen General -->
                             <div class="print-first-page print-no-split bg-navy-900 text-white p-6 sm:p-7 print:p-6 rounded-2xl shadow-xl border border-navy-700 relative overflow-hidden">
                                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-navy-700/80 pb-3 mb-3 print:mb-4 gap-2">
                                     <div>
@@ -606,6 +701,25 @@
                                             <div class="text-right shrink-0">
                                                 <span class="text-sm sm:text-base font-bold text-amber-900" id="montoVentajas">Q 0.00</span>
                                                 <span class="block text-[10px] text-amber-700">Adicionado a indemnización</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Salarios / Pagos Pendientes (Si aplica) -->
+                                    <div id="rowSalariosPendientes" class="desglose-item pt-3 hidden">
+                                        <div class="flex items-start justify-between bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                                            <div class="pr-3">
+                                                <h5 class="text-sm font-bold text-navy-900">Salarios Pendientes (Días Laborados no Pagados)</h5>
+                                                <p class="text-slate-600 mt-0.5 leading-relaxed">
+                                                    <strong>¿Qué significa para usted?:</strong> Corresponde al sueldo ordinario por los días que usted ya trabajó antes de su fecha de salida y que quedaron pendientes de cobro en la planilla.
+                                                </p>
+                                                <p class="text-[11px] text-slate-500 mt-1">
+                                                    <strong>Observación Legal:</strong> Artículos 88 y 93 del Código de Trabajo (Retribución ordinaria íntegra por tiempo efectivamente laborado).
+                                                </p>
+                                            </div>
+                                            <div class="text-right shrink-0">
+                                                <span class="text-sm sm:text-base font-bold text-navy-900" id="montoSalariosPendientes">Q 0.00</span>
+                                                <span class="block text-[10px] text-slate-400" id="labelDiasSalariosPendientes">0 días pendientes</span>
                                             </div>
                                         </div>
                                     </div>
@@ -1061,7 +1175,7 @@
                         <form id="contactLegalForm" onsubmit="handleContactSubmit(event)" class="space-y-4">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
-                                    <label for="contactNombre" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Nombre Completo *</label>
+                                    <label for="contactNombre" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Nombre y Apellido *</label>
                                     <input type="text" id="contactNombre" required placeholder="Ej. Carlos Morales"
                                         class="w-full px-3 py-2 rounded-lg border border-slate-300 text-slate-800 text-sm focus:ring-2 focus:ring-gold outline-none">
                                 </div>
@@ -1074,8 +1188,10 @@
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
-                                    <label for="contactTelefono" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Teléfono / WhatsApp *</label>
-                                    <input type="tel" id="contactTelefono" required placeholder="+502 50918850"
+                                    <label for="contactTelefono" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+                                        Teléfono / WhatsApp <span class="text-slate-400 font-normal normal-case">(Opcional)</span>
+                                    </label>
+                                    <input type="tel" id="contactTelefono" placeholder="+502 50918850"
                                         class="w-full px-3 py-2 rounded-lg border border-slate-300 text-slate-800 text-sm focus:ring-2 focus:ring-gold outline-none">
                                 </div>
                                 <div>
@@ -1187,7 +1303,63 @@
             });
         }
 
-        // Mostrar / Ocultar campo libre de meses para salarios caídos
+        // Mostrar / Ocultar sección unificada de Prestaciones Laborales Devengadas No Pagadas
+        function togglePrestacionesDevengadas() {
+            const check = document.getElementById('checkPrestacionesDevengadas');
+            const container = document.getElementById('containerPrestacionesDevengadas');
+            if (check && container) {
+                if (check.checked) {
+                    container.classList.remove('hidden');
+                } else {
+                    container.classList.add('hidden');
+                }
+            }
+            calculateBenefits();
+        }
+
+        // Mostrar / Ocultar detalle de Aguinaldo (1.2)
+        function toggleAguinaldoDetalle() {
+            const estado = document.getElementById('estadoAguinaldo').value;
+            const container = document.getElementById('containerAguinaldoDetalle');
+            if (container) {
+                if (estado === 'pendiente') {
+                    container.classList.remove('hidden');
+                } else {
+                    container.classList.add('hidden');
+                }
+            }
+            calculateBenefits();
+        }
+
+        // Mostrar / Ocultar cantidad ya pagada de Aguinaldo
+        function toggleAguinaldoMontoPagado() {
+            const emitido = document.getElementById('aguinaldoPagoEmitido').value;
+            const container = document.getElementById('containerMontoAguinaldoPagado');
+            if (container) {
+                if (emitido === 'si') {
+                    container.classList.remove('hidden');
+                } else {
+                    container.classList.add('hidden');
+                    document.getElementById('montoAguinaldoPagado').value = "0";
+                }
+            }
+            calculateBenefits();
+        }
+
+        // Mostrar / Ocultar última fecha de pago de Bono 14 (1.3)
+        function toggleBono14Detalle() {
+            const estado = document.getElementById('estadoBono14').value;
+            const container = document.getElementById('containerBono14Detalle');
+            if (container) {
+                if (estado === 'no_pagado') {
+                    container.classList.remove('hidden');
+                } else {
+                    container.classList.add('hidden');
+                }
+            }
+            calculateBenefits();
+        }
+
         function toggleMesesDanos() {
             const check = document.getElementById('checkDanos');
             const container = document.getElementById('containerMesesDanos');
@@ -1201,7 +1373,6 @@
             calculateBenefits();
         }
 
-        // Mostrar / Ocultar campos de Reajuste de Aguinaldo y Bono 14
         function toggleReajusteFields() {
             const check = document.getElementById('checkReajuste');
             const container = document.getElementById('containerReajuste');
@@ -1247,6 +1418,23 @@
             document.getElementById('salarioMensual').value = "6500.00";
             document.getElementById('motivoTerminacion').value = "despido_injustificado";
             document.getElementById('vacacionesPendientes').value = "0";
+
+            // Prestaciones Laborales Devengadas No Pagadas
+            document.getElementById('checkPrestacionesDevengadas').checked = false;
+            document.getElementById('containerPrestacionesDevengadas').classList.add('hidden');
+            document.getElementById('diasSalariosPendientes').value = "0";
+
+            document.getElementById('estadoAguinaldo').value = "pagado";
+            document.getElementById('containerAguinaldoDetalle').classList.add('hidden');
+            document.getElementById('modalidadAguinaldo').value = "una_parte";
+            document.getElementById('aguinaldoPagoEmitido').value = "no";
+            document.getElementById('containerMontoAguinaldoPagado').classList.add('hidden');
+            document.getElementById('montoAguinaldoPagado').value = "0";
+
+            document.getElementById('estadoBono14').value = "pagado";
+            document.getElementById('containerBono14Detalle').classList.add('hidden');
+            document.getElementById('fechaUltimoPagoBono14').value = "";
+
             document.getElementById('horasExtraPendientes').value = "0";
             document.getElementById('checkVentajas').checked = false;
             document.getElementById('checkDanos').checked = false;
@@ -1282,7 +1470,6 @@
             const tieneVentajas = document.getElementById('checkVentajas').checked;
             const checkDanos = document.getElementById('checkDanos').checked;
             
-            // Cantidad de meses de salarios caídos indicada por el trabajador (de 1 a 12)
             let mesesDanos = parseInt(document.getElementById('inputMesesDanos').value, 10);
             if (isNaN(mesesDanos) || mesesDanos < 1) mesesDanos = 1;
             if (mesesDanos > 12) mesesDanos = 12;
@@ -1292,6 +1479,17 @@
             const checkReajuste = document.getElementById('checkReajuste') ? document.getElementById('checkReajuste').checked : false;
             const pagadoAguinaldo = parseFloat(document.getElementById('reajusteAguinaldoPagado').value) || 0;
             const pagadoBono14 = parseFloat(document.getElementById('reajusteBono14Pagado').value) || 0;
+
+            // Prestaciones Laborales Devengadas No Pagadas (1.1, 1.2 y 1.3)
+            const checkPrestacionesDevengadas = document.getElementById('checkPrestacionesDevengadas') ? document.getElementById('checkPrestacionesDevengadas').checked : false;
+            const diasSalariosPendientes = checkPrestacionesDevengadas ? (parseFloat(document.getElementById('diasSalariosPendientes').value) || 0) : 0;
+
+            const estadoAguinaldo = (checkPrestacionesDevengadas && document.getElementById('estadoAguinaldo')) ? document.getElementById('estadoAguinaldo').value : 'pagado';
+            const aguinaldoPagoEmitido = document.getElementById('aguinaldoPagoEmitido') ? document.getElementById('aguinaldoPagoEmitido').value : 'no';
+            const montoAguinaldoAbonado = (estadoAguinaldo === 'pendiente' && aguinaldoPagoEmitido === 'si') ? (parseFloat(document.getElementById('montoAguinaldoPagado').value) || 0) : 0;
+
+            const estadoBono14 = (checkPrestacionesDevengadas && document.getElementById('estadoBono14')) ? document.getElementById('estadoBono14').value : 'pagado';
+            const strUltimoPagoB14 = (estadoBono14 === 'no_pagado' && document.getElementById('fechaUltimoPagoBono14')) ? document.getElementById('fechaUltimoPagoBono14').value : '';
 
             if (!strInicio || !strFin) return;
 
@@ -1329,7 +1527,6 @@
             const rowVentajas = document.getElementById('rowVentajas');
 
             if (motivo === 'despido_injustificado') {
-                // Si hay ventajas económicas, se incrementa el salario en un 30% legal
                 const baseConVentajas = tieneVentajas ? (salarioBase * 1.30) : salarioBase;
                 const factorDoceavas = baseConVentajas * (14 / 12);
                 montoIndemnizacion = factorDoceavas * (diasTotales / 365);
@@ -1363,15 +1560,29 @@
             } else {
                 cicloAgInicio = new Date(fechaFin.getFullYear() - 1, 11, 1);
             }
+            if (estadoAguinaldo === 'pendiente') {
+                cicloAgInicio = new Date(cicloAgInicio.getFullYear() - 1, 11, 1);
+            }
             const inicioRealAg = fechaInicio > cicloAgInicio ? fechaInicio : cicloAgInicio;
             let diasAg = Math.floor((fechaFin.getTime() - inicioRealAg.getTime()) / (1000 * 60 * 60 * 24)) + 1;
             if (diasAg < 0) diasAg = 0;
-            if (diasAg > 365) diasAg = 365;
-            const montoAguinaldo = (salarioBase * diasAg) / 365;
+            let montoAguinaldo = (salarioBase * diasAg) / 365;
+            if (estadoAguinaldo === 'pendiente' && montoAguinaldoAbonado > 0) {
+                montoAguinaldo = Math.max(0, montoAguinaldo - montoAguinaldoAbonado);
+            }
 
             // C) BONO 14 PROPORCIONAL (Decreto 42-92: 1 jul al 30 jun)
             let cicloB14Inicio;
-            if (fechaFin.getMonth() >= 6) {
+            if (estadoBono14 === 'no_pagado') {
+                if (strUltimoPagoB14) {
+                    const fechaPagoB14 = parseLocalDate(strUltimoPagoB14);
+                    const anioCubierto = fechaPagoB14.getMonth() >= 6 ? fechaPagoB14.getFullYear() : fechaPagoB14.getFullYear() - 1;
+                    cicloB14Inicio = new Date(anioCubierto, 6, 1);
+                } else {
+                    const anioBase = fechaFin.getMonth() >= 6 ? fechaFin.getFullYear() - 1 : fechaFin.getFullYear() - 2;
+                    cicloB14Inicio = new Date(anioBase, 6, 1);
+                }
+            } else if (fechaFin.getMonth() >= 6) {
                 cicloB14Inicio = new Date(fechaFin.getFullYear(), 6, 1);
             } else {
                 cicloB14Inicio = new Date(fechaFin.getFullYear() - 1, 6, 1);
@@ -1379,21 +1590,30 @@
             const inicioRealB14 = fechaInicio > cicloB14Inicio ? fechaInicio : cicloB14Inicio;
             let diasB14 = Math.floor((fechaFin.getTime() - inicioRealB14.getTime()) / (1000 * 60 * 60 * 24)) + 1;
             if (diasB14 < 0) diasB14 = 0;
-            if (diasB14 > 365) diasB14 = 365;
             const montoBono14 = (salarioBase * diasB14) / 365;
 
             // D) VACACIONES (Arts. 130 y 136 C.T.)
-            // Se toman únicamente los días adeudados indicados expresamente por el usuario
             const totalDiasVacPagar = vacPendientesDias;
             const salarioDiario = salarioBase / 30;
             const montoVacaciones = salarioDiario * totalDiasVacPagar;
+
+            // D2) SALARIOS PENDIENTES (Días laborados no pagados)
+            const rowSalariosPendientes = document.getElementById('rowSalariosPendientes');
+            let montoSalariosPendientes = 0;
+            if (checkPrestacionesDevengadas && diasSalariosPendientes > 0) {
+                montoSalariosPendientes = salarioDiario * diasSalariosPendientes;
+                rowSalariosPendientes.classList.remove('hidden');
+                document.getElementById('montoSalariosPendientes').textContent = formatQ(montoSalariosPendientes);
+                document.getElementById('labelDiasSalariosPendientes').textContent = `${diasSalariosPendientes} días pendientes de pago`;
+            } else {
+                rowSalariosPendientes.classList.add('hidden');
+            }
 
             // E) HORAS EXTRAS PENDIENTES
             const rowHorasExtra = document.getElementById('rowHorasExtra');
             let horasExtraMonto = 0;
             
             if (cantidadHorasExtras > 0) {
-                // Cálculo: (Salario Diario / 8 horas) * 1.5 (Recargo legal) * cantidad de horas
                 const salarioHoraOrdinaria = salarioDiario / 8;
                 horasExtraMonto = salarioHoraOrdinaria * 1.5 * cantidadHorasExtras;
                 
@@ -1416,7 +1636,7 @@
                 rowDanos.classList.add('hidden');
             }
 
-            // G) REAJUSTE DE AGUINALDO Y BONO 14 (Salario Integrado de los últimos 6 meses)
+            // G) REAJUSTE DE AGUINALDO Y BONO 14
             const rowReajuste = document.getElementById('rowReajuste');
             let montoReajuste = 0;
             let diffAguinaldo = 0;
@@ -1443,7 +1663,7 @@
             }
 
             // TOTAL GENERAL
-            const totalLiquidacion = montoIndemnizacion + montoAguinaldo + montoBono14 + montoVacaciones + horasExtraMonto + montoDanos + montoReajuste;
+            const totalLiquidacion = montoIndemnizacion + montoAguinaldo + montoBono14 + montoVacaciones + montoSalariosPendientes + horasExtraMonto + montoDanos + montoReajuste;
 
             // ACTUALIZACIÓN DE INTERFAZ
             document.getElementById('totalLiquidacionDisplay').textContent = formatQ(totalLiquidacion);
@@ -1456,7 +1676,9 @@
             document.getElementById('diasIndemnizacion').textContent = `${diasTotales} días de relación laboral`;
 
             document.getElementById('montoAguinaldo').textContent = formatQ(montoAguinaldo);
-            document.getElementById('diasAguinaldo').textContent = `${diasAg} días del período`;
+            document.getElementById('diasAguinaldo').textContent = montoAguinaldoAbonado > 0
+                ? `${diasAg} días (menos ${formatQ(montoAguinaldoAbonado)} abonados)`
+                : `${diasAg} días del período`;
 
             document.getElementById('montoBono14').textContent = formatQ(montoBono14);
             document.getElementById('diasBono14').textContent = `${diasB14} días del período`;
@@ -1626,7 +1848,7 @@
             showToast("Datos Vinculados", "Los resultados se trasladaron al formulario de consulta.");
         }
 
-        // GESTIÓN DE CONTACTO (Opción A: Envío directo en segundo plano vía Web3Forms)
+        // GESTIÓN DE CONTACTO (Envío directo en segundo plano vía Web3Forms)
         const WEB3FORMS_ACCESS_KEY = "93849e1c-f6fb-4af6-ad66-6be87ef3aef1";
 
         async function handleContactSubmit(event) {
@@ -1634,7 +1856,7 @@
 
             const nom = document.getElementById('contactNombre').value.trim();
             const correo = document.getElementById('contactCorreo').value.trim();
-            const tel = document.getElementById('contactTelefono').value.trim();
+            const tel = document.getElementById('contactTelefono').value.trim() || "No proporcionado";
             const area = document.getElementById('contactArea').value;
             const mensaje = document.getElementById('contactMensaje').value.trim();
             const btnSubmit = document.getElementById('btnSubmitContact');
@@ -1643,6 +1865,18 @@
             btnSubmit.disabled = true;
             btnSubmit.innerHTML = '<span>Enviando consulta...</span>';
 
+            const payload = {
+                access_key: WEB3FORMS_ACCESS_KEY,
+                from_name: "No-Reply | Abogados Alarcón & Asociados",
+                subject: `Consulta Jurídica - ${area} (${nom})`,
+                replyto: correo,
+                Nombre_y_Apellido: nom,
+                Correo_Solicitante: correo,
+                Telefono_WhatsApp: tel,
+                Asunto_Consulta: area,
+                Detalle_Caso: mensaje
+            };
+
             try {
                 const response = await fetch("https://api.web3forms.com/submit", {
                     method: "POST",
@@ -1650,17 +1884,7 @@
                         "Content-Type": "application/json",
                         "Accept": "application/json"
                     },
-                    body: JSON.stringify({
-                        access_key: WEB3FORMS_ACCESS_KEY,
-                        from_name: "No-Reply | Abogados Alarcón & Asociados",
-                        replyto: correo,
-                        subject: `Consulta Jurídica - ${area} (${nom})`,
-                        Nombre_Completo: nom,
-                        Correo_Solicitante: correo,
-                        Telefono_WhatsApp: tel,
-                        Asunto_Consulta: area,
-                        Detalle_Caso: mensaje
-                    })
+                    body: JSON.stringify(payload)
                 });
 
                 const result = await response.json();
