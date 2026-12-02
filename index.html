@@ -592,16 +592,16 @@
 
                             <!-- Desglose con Lenguaje Claro y Fundamento de Ley -->
                             <div class="bg-white p-6 sm:p-7 rounded-2xl shadow-xl border border-slate-200 page-break print:break-before-page print:pt-12 print:shadow-none print:border-none">
-                                <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 mb-4 border-b border-slate-100">
                                     <div>
                                         <h4 class="text-base font-bold text-navy-900">Desglose Detallado para el Trabajador</h4>
                                         <p class="text-xs text-slate-500">¿Qué significa cada cobro y cuál es su base legal?</p>
                                     </div>
-                                    <button type="button" onclick="window.print()" class="no-print px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center space-x-1 transition-colors">
-                                        <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <button type="button" onclick="window.print()" class="no-print px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-navy-900 hover:bg-navy-800 text-gold border border-gold/40 shadow-md hover:shadow-lg flex items-center justify-center space-x-2 transition-all shrink-0">
+                                        <svg class="w-5 h-5 text-gold shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                                         </svg>
-                                        <span>Imprimir Desglose</span>
+                                        <span>Imprimir / Generar PDF</span>
                                     </button>
                                 </div>
 
@@ -686,25 +686,6 @@
                                         </div>
                                     </div>
 
-                                    <!-- 5. Ventajas Económicas (Si aplica) -->
-                                    <div id="rowVentajas" class="desglose-item pt-3 hidden">
-                                        <div class="flex items-start justify-between bg-amber-50/60 p-2.5 rounded-lg border border-amber-200">
-                                            <div class="pr-3">
-                                                <h5 class="text-sm font-bold text-amber-900">5. Incidencia de Ventajas Económicas (+30%)</h5>
-                                                <p class="text-slate-700 mt-0.5 leading-relaxed">
-                                                    <strong>¿Qué significa para usted?:</strong> Los alimentos, vivienda o transporte que le daba el patrono representan un valor económico. La ley los fija en un 30% adicional sobre su sueldo al calcular su indemnización.
-                                                </p>
-                                                <p class="text-[11px] text-amber-800 mt-1">
-                                                    <strong>Observación Legal:</strong> Artículo 90 del Código de Trabajo de Guatemala.
-                                                </p>
-                                            </div>
-                                            <div class="text-right shrink-0">
-                                                <span class="text-sm sm:text-base font-bold text-amber-900" id="montoVentajas">Q 0.00</span>
-                                                <span class="block text-[10px] text-amber-700">Adicionado a indemnización</span>
-                                            </div>
-                                        </div>
-                                    </div>
-
                                     <!-- Salarios / Pagos Pendientes (Si aplica) -->
                                     <div id="rowSalariosPendientes" class="desglose-item pt-3 hidden">
                                         <div class="flex items-start justify-between bg-slate-50 p-2.5 rounded-lg border border-slate-200">
@@ -720,6 +701,25 @@
                                             <div class="text-right shrink-0">
                                                 <span class="text-sm sm:text-base font-bold text-navy-900" id="montoSalariosPendientes">Q 0.00</span>
                                                 <span class="block text-[10px] text-slate-400" id="labelDiasSalariosPendientes">0 días pendientes</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- 5. Ventajas Económicas (Si aplica) -->
+                                    <div id="rowVentajas" class="desglose-item pt-3 hidden">
+                                        <div class="flex items-start justify-between bg-amber-50/60 p-2.5 rounded-lg border border-amber-200">
+                                            <div class="pr-3">
+                                                <h5 class="text-sm font-bold text-amber-900">5. Incidencia de Ventajas Económicas (+30%)</h5>
+                                                <p class="text-slate-700 mt-0.5 leading-relaxed">
+                                                    <strong>¿Qué significa para usted?:</strong> Los alimentos, vivienda o transporte que le daba el patrono representan un valor económico. La ley los fija en un 30% adicional sobre su sueldo al calcular su indemnización.
+                                                </p>
+                                                <p class="text-[11px] text-amber-800 mt-1">
+                                                    <strong>Observación Legal:</strong> Artículo 90 del Código de Trabajo de Guatemala.
+                                                </p>
+                                            </div>
+                                            <div class="text-right shrink-0">
+                                                <span class="text-sm sm:text-base font-bold text-amber-900" id="montoVentajas">Q 0.00</span>
+                                                <span class="block text-[10px] text-amber-700">Adicionado a indemnización</span>
                                             </div>
                                         </div>
                                     </div>
